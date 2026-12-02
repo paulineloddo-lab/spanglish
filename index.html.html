@@ -1,0 +1,2739 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El archivo de las dos voces — Escape Game Spanglish (2080)</title>
+  <!-- Polices immersives : gothique/historique, littéraire et terminal futuriste -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ========================================================================
+       VARIABLES & AMBIANCE SOMBRE / DORÉE (ARCHIVO VIVO - AÑO 2080)
+       ======================================================================== */
+    :root {
+      --bg-void: #070709;
+      --bg-panel: #101016;
+      --bg-card: #16161f;
+      --bg-card-hover: #1d1d29;
+      --gold-primary: #d4af37;
+      --gold-bright: #f3d06b;
+      --gold-dim: #7c6421;
+      --gold-glow: rgba(212, 175, 55, 0.28);
+      --crimson-alert: #e04f5f;
+      --emerald-ok: #38c172;
+      --text-main: #f2efe9;
+      --text-muted: #a6a095;
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --font-display: 'Cinzel', Georgia, serif;
+      --font-literary: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(160, 110, 20, 0.09) 0%, transparent 50%),
+        linear-gradient(180deg, #070709 0%, #0d0d13 100%);
+    }
+
+    /* Grille subtile façon archive holographique */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(212, 175, 55, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 175, 55, 0.03) 1px, transparent 1px);
+      background-size: 42px 42px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    .badge-terminal {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 10px var(--gold-bright);
+      animation: pulseAnim 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulseAnim {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    /* ========================================================================
+       HUD SUPÉRIEUR : CHRONOMÈTRE, SCORE & BARRE DE PROGRESSION
+       ======================================================================== */
+    .hud-bar {
+      position: sticky;
+      top: 0.65rem;
+      z-index: 40;
+      background: rgba(12, 12, 18, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1.25rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8);
+    }
+
+    .hud-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .hud-stat {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+    }
+
+    .hud-value {
+      color: var(--gold-bright);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .hud-value.warning {
+      color: var(--crimson-alert);
+      animation: pulseAnim 1s infinite;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dim), var(--gold-primary), var(--gold-bright));
+      box-shadow: 0 0 12px var(--gold-glow);
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 0%;
+    }
+
+    /* ========================================================================
+       BOUTONS & CHAMPS DE SAISIE
+       ======================================================================== */
+    .btn-gold {
+      background: linear-gradient(135deg, #e5c158 0%, #b88e28 100%);
+      color: #0b0b0e;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.05em;
+      padding: 0.8rem 1.5rem;
+      border: 1px solid #ffe48f;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(212, 175, 55, 0.3);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(243, 208, 107, 0.45);
+      filter: brightness(1.06);
+    }
+
+    .btn-gold:active {
+      transform: translateY(0);
+    }
+
+    .btn-outline {
+      background: rgba(212, 175, 55, 0.08);
+      color: var(--gold-bright);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.95rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: rgba(212, 175, 55, 0.2);
+      border-color: var(--gold-bright);
+    }
+
+    .btn-outline:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .input-archive, .select-archive, textarea.input-archive {
+      width: 100%;
+      background: rgba(7, 7, 11, 0.88);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      padding: 0.75rem 1rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-archive:focus, .select-archive:focus, textarea.input-archive:focus {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+    }
+
+    textarea.input-archive {
+      font-family: var(--font-sans);
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    /* ========================================================================
+       MESSAGE DU NARRATEUR MYSTÉRIEUX & FRAGMENT D'ARCHIVE
+       ======================================================================== */
+    .guardian-box {
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.1) 0%, rgba(16, 16, 22, 0.6) 100%);
+      border-left: 3px solid var(--gold-bright);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .guardian-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.4rem;
+    }
+
+    .guardian-text {
+      font-family: var(--font-literary);
+      font-size: 1.22rem;
+      font-style: italic;
+      color: #f6f1e3;
+    }
+
+    .doc-fragment {
+      background: rgba(6, 6, 10, 0.75);
+      border: 1px dashed rgba(212, 175, 55, 0.4);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+      margin: 1.1rem 0;
+    }
+
+    .doc-fragment-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--gold-primary);
+      margin-bottom: 0.55rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* ========================================================================
+       LECTEUR AUDIO NOIR & OR
+       ======================================================================== */
+    .audio-player-card {
+      background: linear-gradient(145deg, #0b0b11 0%, #12121b 100%);
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin: 1rem 0 1.4rem;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
+    }
+
+    .audio-controls-row {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-top: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .audio-timeline {
+      flex: 1;
+      min-width: 180px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 999px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .audio-timeline-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold-primary), var(--gold-bright));
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+
+    .audio-time-label {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--gold-bright);
+      min-width: 88px;
+      text-align: right;
+    }
+
+    .waveform-bars {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 26px;
+      margin-top: 0.75rem;
+    }
+
+    .wave-bar {
+      flex: 1;
+      height: 5px;
+      background: var(--gold-dim);
+      border-radius: 3px;
+      transition: height 0.15s ease, background 0.15s ease;
+    }
+
+    .waveform-bars.playing .wave-bar {
+      background: var(--gold-bright);
+      animation: waveBounce 0.65s infinite alternate ease-in-out;
+    }
+
+    .waveform-bars.playing .wave-bar:nth-child(odd) { animation-delay: 0.14s; }
+    .waveform-bars.playing .wave-bar:nth-child(3n) { animation-delay: 0.28s; }
+
+    @keyframes waveBounce {
+      from { height: 5px; }
+      to { height: 24px; }
+    }
+
+    /* ========================================================================
+       COMPOSANTS SPÉCIFIQUES AUX ÉNIGMES
+       ======================================================================== */
+    .dossier1-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1.25rem;
+      margin: 1rem 0;
+    }
+
+    @media (max-width: 820px) {
+      .dossier1-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .map-container {
+      background: #09090e;
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .map-hotspot {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .map-hotspot:hover {
+      filter: brightness(1.25);
+    }
+
+    .map-info-banner {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      background: rgba(212, 175, 55, 0.1);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      min-height: 54px;
+      color: var(--gold-bright);
+    }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .timeline-item {
+      background: var(--bg-card);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .timeline-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .btn-step {
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      border-radius: 4px;
+      width: 28px;
+      height: 24px;
+      cursor: pointer;
+      font-size: 0.75rem;
+    }
+
+    .btn-step:hover {
+      background: var(--gold-primary);
+      color: #070709;
+    }
+
+    .match-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 0.85rem;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      margin-bottom: 0.75rem;
+    }
+
+    @media (max-width: 720px) {
+      .match-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.65rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      transition: all 0.18s ease;
+    }
+
+    .option-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--gold-primary);
+    }
+
+    .option-card.selected {
+      background: rgba(212, 175, 55, 0.15);
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.2);
+    }
+
+    .option-checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 2px solid var(--gold-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-weight: bold;
+      color: var(--gold-bright);
+      font-size: 0.85rem;
+    }
+
+    .thesis-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1rem 0 1.35rem;
+    }
+
+    @media (max-width: 680px) {
+      .thesis-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .thesis-box {
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid;
+    }
+
+    .thesis-danger {
+      background: rgba(224, 79, 95, 0.08);
+      border-color: rgba(224, 79, 95, 0.4);
+    }
+
+    .thesis-gold {
+      background: rgba(212, 175, 55, 0.08);
+      border-color: rgba(212, 175, 55, 0.45);
+    }
+
+    .hints-panel {
+      margin-top: 1.5rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid rgba(212, 175, 55, 0.22);
+    }
+
+    .hints-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .hint-revealed {
+      background: rgba(212, 175, 55, 0.09);
+      border-left: 3px solid var(--gold-primary);
+      padding: 0.65rem 0.9rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+      color: #f3ead3;
+    }
+
+    /* Notifications internes */
+    .toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      max-width: 380px;
+      width: calc(100% - 2.5rem);
+    }
+
+    .toast {
+      background: #14141d;
+      border: 1px solid var(--gold-bright);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1.1rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+      font-size: 0.9rem;
+      animation: slideIn 0.25s ease-out;
+    }
+
+    .toast.error {
+      border-color: var(--crimson-alert);
+      background: #1e1014;
+    }
+
+    .toast.success {
+      border-color: var(--emerald-ok);
+      background: #0f1d16;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 4, 7, 0.85);
+      backdrop-filter: blur(6px);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-card {
+      background: #14141d;
+      border: 1px solid var(--gold-bright);
+      border-radius: var(--radius-lg);
+      max-width: 480px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+    }
+
+    .vote-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    @media (max-width: 580px) {
+      .vote-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .vote-card {
+      padding: 1.15rem;
+      border-radius: var(--radius-md);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      background: var(--bg-card);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .vote-card.selected-conservar {
+      border-color: var(--emerald-ok);
+      background: rgba(56, 193, 114, 0.14);
+      box-shadow: 0 0 20px rgba(56, 193, 114, 0.25);
+    }
+
+    .vote-card.selected-borrar {
+      border-color: var(--crimson-alert);
+      background: rgba(224, 79, 95, 0.14);
+      box-shadow: 0 0 20px rgba(224, 79, 95, 0.25);
+    }
+
+    .summary-item {
+      background: rgba(10, 10, 15, 0.75);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .animate-in {
+      animation: fadeUp 0.4s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-wrapper">
+    <!-- HUD SUPÉRIEUR (masqué sur l'écran d'introduction) -->
+    <header id="gameHud" class="hud-bar" style="display: none;">
+      <div class="hud-top-row">
+        <div class="hud-stat">
+          <span class="pulse-dot"></span>
+          <span style="color: var(--text-muted);">EQUIPO:</span>
+          <span id="hudTeamName" class="hud-value">Lingüistas</span>
+        </div>
+        <div class="hud-stat">
+          <span style="color: var(--text-muted);">PUNTOS:</span>
+          <span id="hudScore" class="hud-value">1000 pts</span>
+        </div>
+        <div class="hud-stat">
+          <span style="color: var(--text-muted);">BORRADO EN:</span>
+          <span id="hudTimer" class="hud-value">25:00</span>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.3rem;">
+        <span id="hudStepLabel">EXPEDIENTE 1 / 4</span>
+        <span>ARCHIVO VIVO // RESTAURACIÓN</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </header>
+
+    <!-- CONTENEUR PRINCIPAL DES ÉCRANS -->
+    <main id="appMain"></main>
+  </div>
+
+  <!-- MODALE DE CONFIRMATION POUR INDICE OU TRANSCRIPTION -->
+  <div id="hintModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="font-display gold-text" style="margin-bottom: 0.6rem; font-size: 1.2rem;">
+        ⚠️ PROTOCOLO DE AYUDA DEL GUARDIÁN
+      </h3>
+      <p id="hintModalText" style="color: var(--text-main); margin-bottom: 1.25rem; font-size: 0.95rem;"></p>
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <button class="btn-outline" onclick="closeHintModal()">Cancelar</button>
+        <button id="confirmHintBtn" class="btn-gold">Confirmar (-10 pts)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ZONE DE NOTIFICATIONS (TOASTS) -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- ========================================================================
+       CONFIGURATION PÉDAGOGIQUE & LOGIQUE DU JEU (100% AUTONOME)
+       ======================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. GAME_DATA : TOUTES LES DONNÉES PÉDAGOGIQUES ET PISTES AUDIO
+     *    → Vous pouvez soit placer dossier1.mp3 .. dossier4.mp3 à côté de ce
+     *      fichier HTML, soit charger vos 4 MP3 directement dans l'interface !
+     * =========================================================================
+     */
+    const GAME_DATA = {
+      title: "El archivo de las dos voces",
+      subtitle: "Archivo Vivo (Año 2080)",
+      durationSeconds: 40 * 60,
+      halfTimeSeconds: 20 * 60,
+      initialScore: 1000,
+      wrongAnswerPenalty: 15,
+      hintPenalty: 10,
+      transcriptPenalty: 10,
+
+      intro: {
+        guardianMessage:
+          "«Año 2080. Soy el Guardián oculto en los circuitos de Archivo Vivo. Una falla crítica en el núcleo lógico acaba de etiquetar el spanglish como una “anomalía corrupta”. En 40 minutos, el sistema ejecutará su borrado definitivo. Lingüistas del futuro, escuchad las cuatro grabaciones supervivientes y demostrad que no es un error, sino la memoria viva de un mestizaje.»",
+        missionBrief:
+          "Vuestra misión en equipo (2 a 5 lingüistas): escuchar los cuatro archivos sonoros clasificados de Archivo Vivo, descifrar sus claves de seguridad y responder a la gran pregunta: «¿Es el spanglish una amenaza para la lengua española?»"
+      },
+
+      // -----------------------------------------------------------------------
+      // DOSSIER 1 : LA FRONTERA (Audio Spanglish(1).mp3 + Carte + Frise)
+      // -----------------------------------------------------------------------
+      dossier1: {
+        id: 1,
+        codeTitle: "EXPEDIENTE 01 // LA FRONTERA Y EL ORIGEN",
+        vocarooId: "1dyKRrTRy6H2",
+        vocarooPageUrl: "https://voca.ro/1dyKRrTRy6H2",
+        audioLabel: "GRABACIÓN SONORA #01 // ORÍGENES HISTÓRICOS Y GEOGRÁFICOS",
+        transcript:
+          "El spanglish nació del contacto entre el español y el inglés. No tiene una fecha exacta de creación. Algunos investigadores sitúan sus primeros usos en el siglo XIX cuando muchos habitantes de territorios mexicanos pasaron a vivir en Estados Unidos. En lugares como California, Nuevo México y Texas, estas comunidades tuvieron que aprender inglés, pero siguieron hablando español. Más tarde, la inmigración de personas procedentes de México, Puerto Rico, Cuba, Centroamérica y otros países latinoamericanos hizo crecer las comunidades hispanas en Estados Unidos, llamados chicanos. Hoy, el spanglish se escucha especialmente en ciudades y regiones donde conviven el español y el inglés, como Nueva York, Los Ángeles, Miami y la frontera entre México y Estados Unidos.",
+        guardianIntro:
+          "«Escuchad la primera cinta recuperada. Localizad en el mapa los tres territorios mexicanos del siglo XIX citados en el audio y ordenad la memoria cronológica para hallar la primera llave.»",
+        mapHotspots: [
+          {
+            id: "ca",
+            name: "California",
+            is19thCentury: true,
+            x: 82,
+            y: 122,
+            info: "California: antiguo territorio mexicano cuyos habitantes pasaron a vivir en EE. UU. en el siglo XIX (1848) conservando el español."
+          },
+          {
+            id: "nm",
+            name: "Nuevo México",
+            is19thCentury: true,
+            x: 155,
+            y: 138,
+            info: "Nuevo México: región histórica del siglo XIX donde el contacto entre español e inglés dio origen a los primeros usos."
+          },
+          {
+            id: "tx",
+            name: "Texas",
+            is19thCentury: true,
+            x: 215,
+            y: 175,
+            info: "Texas y la frontera México-EE. UU.: tercer territorio histórico del siglo XIX clave en la convivencia bilingüe."
+          },
+          {
+            id: "ny",
+            name: "Nueva York",
+            is19thCentury: false,
+            x: 345,
+            y: 88,
+            info: "Nueva York: gran urbe actual donde conviven el español y el inglés gracias a las migraciones caribeñas y latinoamericanas."
+          },
+          {
+            id: "miami",
+            name: "Miami",
+            is19thCentury: false,
+            x: 322,
+            y: 198,
+            info: "Miami: ciudad actual marcada por la inmigración cubana y centroamericana donde se escucha mucho spanglish."
+          }
+        ],
+        timelineEvents: [
+          {
+            id: "ev3",
+            correctOrder: 3,
+            text: "El spanglish se escucha especialmente en grandes ciudades como Nueva York, Los Ángeles, Miami y en la frontera entre México y Estados Unidos."
+          },
+          {
+            id: "ev1",
+            correctOrder: 1,
+            text: "Habitantes de territorios mexicanos (California, Nuevo México y Texas) pasan a vivir en Estados Unidos y siguen hablando español mientras aprenden inglés."
+          },
+          {
+            id: "ev2",
+            correctOrder: 2,
+            text: "La inmigración de personas procedentes de México, Puerto Rico, Cuba y Centroamérica hace crecer las comunidades hispanas y chicanas."
+          }
+        ],
+        expectedCode: "1848-CHICANO",
+        acceptedCodes: ["1848-CHICANO", "1848CHICANO", "1848-CHICANOS"],
+        hints: [
+          "Pista 1 (-10 pts): Escucha el inicio del audio: los tres territorios mexicanos del siglo XIX son California, Nuevo México y Texas. Haz clic en esos tres nodos dorados del mapa.",
+          "Pista 2 (-10 pts): Fíjate en la progresión del audio: 1) Los territorios mexicanos (California, Nuevo México, Texas), 2) 'Más tarde', la inmigración latinoamericana y chicana, 3) 'Hoy', las grandes ciudades como Nueva York, Los Ángeles y Miami.",
+          "Pista 3 (-10 pts): El audio menciona cómo se llama a las comunidades hispanas de origen mexicano en EE. UU. El código es: 1848-CHICANO."
+        ],
+        pedagogicalSummary:
+          "El spanglish nace del contacto entre español e inglés desde el siglo XIX (1848) en California, Nuevo México y Texas, y se amplía con la inmigración de México, Puerto Rico, Cuba y Centroamérica (comunidades chicanas y latinas)."
+      },
+
+      // -----------------------------------------------------------------------
+      // DOSSIER 2 : DOS IDIOMAS, MUCHAS FORMAS (Audio Spanglish(2).mp3 + Assoc.)
+      // -----------------------------------------------------------------------
+      dossier2: {
+        id: 2,
+        codeTitle: "EXPEDIENTE 02 // DOS IDIOMAS, MUCHAS FORMAS",
+        vocarooId: "1f0n2icluLaS",
+        vocarooPageUrl: "https://voca.ro/1f0n2icluLaS",
+        audioLabel: "GRABACIÓN SONORA #02 // MECANISMOS DEL BILINGÜISMO",
+        transcript:
+          "No existe una sola forma de hablarlo. Cambia según el lugar, la historia familiar y la situación. El spanglish aparece cuando los hablantes utilizan palabras de las dos lenguas, pasan de una lengua a otra o mezclan elementos en una misma conversación. Por ejemplo, una persona puede decir: 'Voy a parquear el carro', usando una palabra influida por el inglés to park, o cambiar del español al inglés según el tema y las personas presentes. Estas prácticas suelen ser naturales para quienes viven entre dos lenguas.",
+        guardianIntro:
+          "«Escuchad la segunda grabación. Archivo Vivo cree que el spanglish es un caos sin lógica. Relacionad cada enunciado con el fenómeno lingüístico explicado en el audio.»",
+        pairs: [
+          {
+            id: "p1",
+            example: "«Voy a parquear el carro.» (influida por el inglés 'to park')",
+            correctCategory: "prestamo",
+            explanation: "Préstamo léxico adaptado: verbo inglés adaptado a la morfología del español."
+          },
+          {
+            id: "p2",
+            example: "«Hablo español con mi abuela, pero paso al inglés cuando hablo de tecnología con mis amigos.»",
+            correctCategory: "situacion",
+            explanation: "Cambio de lengua según el tema y las personas presentes (adaptación comunicativa)."
+          },
+          {
+            id: "p3",
+            example: "«Mezclo palabras de las dos lenguas en una misma conversación de forma natural.»",
+            correctCategory: "mezcla",
+            explanation: "Mezcla de elementos de las dos lenguas dentro de una misma interacción bilingüe."
+          },
+          {
+            id: "p4",
+            example: "«No se habla igual en una familia de Texas que en un barrio de Nueva York.»",
+            correctCategory: "heterogenea",
+            explanation: "Variedad heterogénea: no existe una sola forma de hablarlo; cambia según el lugar y la historia familiar."
+          }
+        ],
+        categories: [
+          { value: "", label: "-- Selecciona la categoría lingüística --" },
+          { value: "heterogenea", label: "Variedad heterogénea (cambia según el lugar y la historia familiar)" },
+          { value: "mezcla", label: "Mezcla natural de elementos de las dos lenguas en la conversación" },
+          { value: "prestamo", label: "Préstamo léxico adaptado (palabra influida por el inglés)" },
+          { value: "situacion", label: "Cambio de lengua según el tema y las personas presentes" }
+        ],
+        unlockedCode: "MESTIZAJE",
+        hints: [
+          "Pista 1 (-10 pts): El ejemplo literal del audio 'Voy a parquear el carro' ilustra una palabra influida por el inglés 'to park' (préstamo léxico adaptado).",
+          "Pista 2 (-10 pts): La grabación destaca que no existe una sola forma de hablarlo porque cambia según el lugar, la historia familiar y la situación.",
+          "Pista 3 (-10 pts): La palabra de 9 letras que define la mezcla de dos lenguas y dos culturas empieza por M: MESTIZAJE."
+        ],
+        unlockedCode: "MESTIZAJE",
+        hints: [
+          "Pista 1 (-10 pts): El ejemplo literal del audio 'Voy a parquear el carro' ilustra una palabra influida por el inglés 'to park' (préstamo léxico adaptado).",
+          "Pista 2 (-10 pts): La grabación destaca que no existe una sola forma de hablarlo porque cambia según el lugar, la historia familiar y la situación.",
+          "Pista 3 (-10 pts): Orden de arriba abajo: 1) Préstamo léxico adaptado, 2) Cambio según el tema y las personas, 3) Mezcla natural en la conversación, 4) Variedad heterogénea."
+        ],
+        pedagogicalSummary:
+          "No existe una única forma de spanglish: cambia según el lugar, la historia familiar y la situación, combinando préstamos ('parquear') y cambios de lengua naturales."
+      },
+
+      // -----------------------------------------------------------------------
+      // DOSSIER 3 : LA VOZ DE UNA GENERACIÓN (Audio Spanglish(3).mp3 + QCM)
+      // -----------------------------------------------------------------------
+      dossier3: {
+        id: 3,
+        codeTitle: "EXPEDIENTE 03 // ¿POR QUÉ SE HABLA SPANGLISH?",
+        vocarooId: "1nHvW8VnvcH9",
+        vocarooPageUrl: "https://voca.ro/1nHvW8VnvcH9",
+        audioLabel: "GRABACIÓN SONORA #03 // IDENTIDAD, MESTIZAJE Y DEBATE",
+        transcript:
+          "¿Por qué se habla spanglish? A veces, porque una palabra resulta más rápida o más conocida en una lengua; otras veces, porque permite expresar una idea con más precisión o humor. También puede mostrar la pertenencia a una comunidad y una identidad que combina raíces latinoamericanas y vida estadounidense. Para muchos hablantes, cambiar de lengua no significa olvidar una cultura: significa moverse entre dos mundos. Por eso, el spanglish puede considerarse un mestizaje lingüístico y cultural. En él se encuentran el español y el inglés, pero también las historias, las costumbres y las experiencias de distintas comunidades hispanas. Sin embargo, no todos están de acuerdo con la palabra espanglish: algunos la consideran peyorativa o demasiado general, porque no describe una única lengua ni una forma idéntica de hablar.",
+        guardianIntro:
+          "«En esta tercera cinta se revelan las motivaciones íntimas de los hablantes y el debate sobre el propio término. Seleccionad las cuatro afirmaciones fieles a la grabación.»",
+        options: [
+          {
+            id: "o1",
+            text: "Porque una palabra resulta más rápida, más conocida o permite expresarse con más precisión o humor.",
+            isCorrect: true
+          },
+          {
+            id: "o2",
+            text: "Porque cambiar de lengua significa olvidar definitivamente su cultura de origen.",
+            isCorrect: false
+          },
+          {
+            id: "o3",
+            text: "Para mostrar pertenencia a una comunidad y una identidad que combina raíces latinoamericanas y vida estadounidense.",
+            isCorrect: true
+          },
+          {
+            id: "o4",
+            text: "Porque constituye un mestizaje lingüístico y cultural donde se encuentran historias, costumbres y experiencias.",
+            isCorrect: true
+          },
+          {
+            id: "o5",
+            text: "Porque describe una única lengua oficial con una gramática idéntica para todos los hispanos.",
+            isCorrect: false
+          },
+          {
+            id: "o6",
+            text: "Algunos rechazan la palabra 'espanglish' por considerarla peyorativa o demasiado general.",
+            isCorrect: true
+          },
+          {
+            id: "o7",
+            text: "Porque los hablantes desconocen totalmente tanto el español como el inglés estándar.",
+            isCorrect: false
+          }
+        ],
+        unlockedCode: "DOSMUNDOS",
+        acceptedCodes: ["DOSMUNDOS", "DOS MUNDOS"],
+        hints: [
+          "Pista 1 (-10 pts): Hay exactamente 4 respuestas verdaderas extraídas directamente de la grabación 03.",
+          "Pista 2 (-10 pts): El audio afirma explícitamente que cambiar de lengua NO significa olvidar una cultura, sino 'moverse entre ___ ______'.",
+          "Pista 3 (-10 pts): Marca la 1ª, la 3ª, la 4ª y la 6ª opción, y escribe luego DOS MUNDOS (o DOSMUNDOS)."
+        ],
+        pedagogicalSummary:
+          "El spanglish responde a necesidades expresivas (rapidez, precisión, humor) e identitarias (moverse entre dos mundos). Es un mestizaje lingüístico y cultural, aunque algunos critican el término por ser demasiado general o peyorativo."
+      },
+
+      // -----------------------------------------------------------------------
+      // DOSSIER 4 : ¿ERROR O IDENTIDAD? (Audio Spanglish(4).mp3 + Débat)
+      // -----------------------------------------------------------------------
+      dossier4: {
+        id: 4,
+        codeTitle: "EXPEDIENTE 04 // CULTURA Y DIVERSIDAD HISPÁNICA",
+        vocarooId: "118qzXY4mocG",
+        vocarooPageUrl: "https://voca.ro/118qzXY4mocG",
+        audioLabel: "GRABACIÓN SONORA #04 // INFLUENCIA CULTURAL Y DIVERSIDAD",
+        transcript:
+          "El spanglish también influye en la cultura. Está presente en la música, la literatura, la radio, la televisión y las redes sociales. Desde finales del siglo XX, algunos medios y artistas lo han utilizado como una marca de identidad y como una forma de acercarse a un público bilingüe. Así, una práctica cotidiana de comunicación ha pasado a formar parte de la cultura hispana en Estados Unidos y, cada vez más, de las conversaciones sobre la diversidad del mundo hispánico.",
+        guardianIntro:
+          "«Última grabación antes del juicio final de Archivo Vivo. Escuchad cómo una práctica cotidiana se convirtió en creación artística y resolved el enigma final.»",
+        thesisA: {
+          title: "POSTURA A (VISIÓN PURISTA)",
+          quote: "«El spanglish es una simple deformación callejera que amenaza y destruye la lengua española.»"
+        },
+        thesisB: {
+          title: "POSTURA B (VISIÓN SOCIOLINGÜÍSTICA)",
+          quote: "«El spanglish es una práctica cotidiana y cultural que expresa la pluralidad del mundo hispánico.»"
+        },
+        nuanceOptions: [
+          {
+            id: "n1",
+            text: "Está presente en la música, la literatura, la radio, la televisión y las redes sociales.",
+            isCorrect: true
+          },
+          {
+            id: "n2",
+            text: "Desde finales del siglo XX, medios y artistas lo usan como marca de identidad y para acercarse a un público bilingüe.",
+            isCorrect: true
+          },
+          {
+            id: "n3",
+            text: "Está prohibido en todos los medios de comunicación hispanos de Estados Unidos.",
+            isCorrect: false
+          },
+          {
+            id: "n4",
+            text: "Ha pasado a formar parte de la cultura hispana en EE. UU. y de las conversaciones sobre la diversidad del mundo hispánico.",
+            isCorrect: true
+          },
+          {
+            id: "n5",
+            text: "Va a hacer desaparecer completamente el español en América Latina y España.",
+            isCorrect: false
+          }
+        ],
+        riddle:
+          "«Soy la última palabra pronunciada en la grabación 04. Designo la pluralidad de lenguas, culturas y formas de hablar que enriquecen el mundo hispánico. ¿Qué palabra de 10 letras soy?»",
+        expectedKeyword: "DIVERSIDAD",
+        acceptedKeywords: ["DIVERSIDAD", "LA DIVERSIDAD"],
+        justificationKeywords: [
+          "lengua", "identidad", "cultura", "mestizaje", "bilingüe", "bilingue",
+          "comunidad", "amenaza", "riqueza", "contacto", "español", "ingles", "inglés",
+          "música", "literatura", "diversidad", "dos mundos"
+        ],
+        hints: [
+          "Pista 1 (-10 pts): Selecciona las 3 ideas reales de la grabación 04: ámbitos culturales (música, literatura, redes...), uso artístico desde finales del siglo XX y debate sobre la diversidad.",
+          "Pista 2 (-10 pts): Escucha atentamente las últimas palabras del audio: '...las conversaciones sobre la __________ del mundo hispánico.'",
+          "Pista 3 (-10 pts): La palabra clave es DIVERSIDAD. Escribe luego una frase completa en español explicando por qué el spanglish enriquece la cultura hispánica."
+        ],
+        pedagogicalSummary:
+          "Presente en la música, la literatura, los medios y las redes sociales desde finales del siglo XX, el spanglish no destruye el español: forma parte de la cultura hispana en EE. UU. y de la diversidad del mundo hispánico."
+      },
+
+      // -----------------------------------------------------------------------
+      // DÉNOUEMENT FINAL : CAPSULE 30s & VOTE COLLECTIF
+      // -----------------------------------------------------------------------
+      finale: {
+        guardianIntro:
+          "«¡Los cuatro expedientes sonoros han sido descifrados! Archivo Vivo ha suspendido temporalmente el borrado. Ahora debéis grabar el mensaje oficial de 30 segundos y emitir el veredicto de vuestro equipo.»",
+        requiredConcepts: [
+          {
+            label: "Origen (contacto entre español e inglés / siglo XIX / fronteras / migración)",
+            keywords: ["español", "ingles", "inglés", "frontera", "estados unidos", "ee. uu.", "eeuu", "migración", "inmigración", "chicano", "mexic", "xix", "1848"]
+          },
+          {
+            label: "Funciones (identidad, rapidez, humor, precisión, comunidad, dos mundos, mestizaje)",
+            keywords: ["identidad", "comunidad", "rapidez", "rápido", "humor", "precisión", "dos mundos", "mestizaje", "bilingüe", "bilingue", "raíces"]
+          },
+          {
+            label: "Cultura y matiz (música, literatura, radio, televisión, redes sociales, diversidad)",
+            keywords: ["cultura", "música", "musica", "literatura", "radio", "televisión", "redes", "medios", "diversidad", "riqueza", "hispánic", "hispanic"]
+          }
+        ]
+      }
+    };
+
+    const gameState = {
+      screen: "intro",
+      teamName: "",
+      score: GAME_DATA.initialScore,
+      secondsRemaining: GAME_DATA.durationSeconds,
+      timerInterval: null,
+      halfTimeAlertTriggered: false,
+      startTimeTimestamp: null,
+      endTimeTimestamp: null,
+
+      // URLs personnalisées si le professeur importe directement ses fichiers MP3
+      customAudioUrls: { 1: null, 2: null, 3: null, 4: null },
+      customAudioNames: { 1: "", 2: "", 3: "", 4: "" },
+      isSpeechPlaying: { 1: false, 2: false, 3: false, 4: false },
+
+      // Suivi des indices et transcriptions débloqués par dossier
+      hintsUsed: { 1: [], 2: [], 3: [], 4: [] },
+      transcriptUnlocked: { 1: false, 2: false, 3: false, 4: false },
+
+      // Journal des erreurs pédagogiques pour le bilan final
+      mistakesLog: [],
+
+      // État Dossier 1
+      d1VisitedHotspots: [],
+      d1Timeline: [...GAME_DATA.dossier1.timelineEvents],
+      d1SelectedHotspot: "Haz clic en los puntos dorados del mapa para identificar los tres territorios mexicanos del siglo XIX.",
+      d1CodeInput: "",
+
+      // État Dossier 2
+      d2Answers: { p1: "", p2: "", p3: "", p4: "" },
+      d2PairsValidated: false,
+      d2CodeInput: "",
+
+      // État Dossier 3
+      d3SelectedOptions: [],
+      d3QcmValidated: false,
+      d3CodeInput: "",
+
+      // État Dossier 4
+      d4SelectedThesis: "",
+      d4SelectedNuances: [],
+      d4KeywordInput: "",
+      d4JustificationInput: "",
+      d4TeacherCheckReady: false,
+
+      // État Dénouement
+      finalePart1: "",
+      finalePart2: "",
+      finalePart3: "",
+      finaleVote: "",
+      finaleDefense: "",
+      finaleTeacherCheckReady: false,
+      recordTimerSeconds: 30,
+      recordInterval: null,
+      isRecordingSim: false
+    };
+
+    // =========================================================================
+    // MOTEUR AUDIO SYNTHÉTIQUE (EFFETS SONORES SANS DÉPENDANCE)
+    // =========================================================================
+    const SoundFX = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+      },
+      tone(freq, type, duration, vol = 0.08) {
+        try {
+          this.init();
+          if (!this.ctx) return;
+          if (this.ctx.state === "suspended") this.ctx.resume();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+      },
+      click() { this.tone(520, "sine", 0.07, 0.05); },
+      error() {
+        this.tone(180, "sawtooth", 0.18, 0.09);
+        setTimeout(() => this.tone(140, "sawtooth", 0.22, 0.09), 120);
+      },
+      unlock() {
+        this.tone(523.25, "triangle", 0.14, 0.08);
+        setTimeout(() => this.tone(659.25, "triangle", 0.16, 0.08), 100);
+        setTimeout(() => this.tone(783.99, "triangle", 0.24, 0.09), 200);
+      },
+      alert() {
+        this.tone(440, "square", 0.18, 0.07);
+        setTimeout(() => this.tone(440, "square", 0.18, 0.07), 240);
+      },
+      victory() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => this.tone(f, "triangle", 0.3, 0.09), i * 130);
+        });
+      }
+    };
+
+    // =========================================================================
+    // IMPORTATION DIRECTE DES FICHIERS MP3 DU PROFESSEUR (SANS RENOMMER)
+    // =========================================================================
+    function handleSingleAudioUpload(dossierId, fileInput) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      if (gameState.customAudioUrls[dossierId]) {
+        URL.revokeObjectURL(gameState.customAudioUrls[dossierId]);
+      }
+      gameState.customAudioUrls[dossierId] = URL.createObjectURL(file);
+      gameState.customAudioNames[dossierId] = file.name;
+      SoundFX.unlock();
+      showToast("🎧 AUDIO CARGADO", `Archivo '${file.name}' asignado al Expediente 0${dossierId}.`, "success");
+      renderCurrentScreen();
+    }
+
+    function handleBulkAudioUpload(fileInput) {
+      const files = Array.from(fileInput.files || []);
+      if (files.length === 0) return;
+
+      // Trie naturellement les fichiers (Spanglish(1).mp3, Spanglish(2).mp3, etc.)
+      files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
+      files.slice(0, 4).forEach((file, idx) => {
+        const dId = idx + 1;
+        if (gameState.customAudioUrls[dId]) {
+          URL.revokeObjectURL(gameState.customAudioUrls[dId]);
+        }
+        gameState.customAudioUrls[dId] = URL.createObjectURL(file);
+        gameState.customAudioNames[dId] = file.name;
+      });
+
+      SoundFX.unlock();
+      showToast(
+        "🎧 PISTAS MP3 VINCULADAS",
+        `${Math.min(4, files.length)} archivo(s) de audio listos para reproducirse en los expedientes.`,
+        "success"
+      );
+      renderCurrentScreen();
+    }
+
+    // =========================================================================
+    // GESTION DU CHRONOMÈTRE, DU SCORE, DES MODALES ET DU RENDU PRINCIPAL
+    // =========================================================================
+    function showToast(title, message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<strong style="display:block;margin-bottom:0.2rem;">${title}</strong><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.3s ease";
+        setTimeout(() => toast.remove(), 320);
+      }, 4500);
+    }
+
+    function deductPoints(amount, reason, dossierNum) {
+      gameState.score = Math.max(0, gameState.score - amount);
+      gameState.mistakesLog.push({ dossier: dossierNum, reason, penalty: amount });
+      updateHud();
+    }
+
+    function closeHintModal() {
+      const modal = document.getElementById("hintModal");
+      if (modal) modal.style.display = "none";
+    }
+
+    function updateHud() {
+      const hud = document.getElementById("gameHud");
+      if (!hud) return;
+
+      if (gameState.screen === "intro") {
+        hud.style.display = "none";
+        return;
+      }
+      hud.style.display = "block";
+
+      const teamEl = document.getElementById("hudTeamName");
+      const scoreEl = document.getElementById("hudScore");
+      const timerEl = document.getElementById("hudTimer");
+      const progressFill = document.getElementById("progressFill");
+      const stepLabel = document.getElementById("hudStepLabel");
+
+      if (teamEl) teamEl.textContent = gameState.teamName || "Lingüistas 2080";
+      if (scoreEl) scoreEl.textContent = `${gameState.score} pts`;
+
+      if (timerEl) {
+        const m = Math.floor(gameState.secondsRemaining / 60);
+        const s = gameState.secondsRemaining % 60;
+        timerEl.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        timerEl.classList.toggle("warning", gameState.secondsRemaining <= 180);
+      }
+
+      const stepMap = {
+        dossier1: { pct: 15, label: "EXPEDIENTE 1 / 4 : LA FRONTERA" },
+        dossier2: { pct: 38, label: "EXPEDIENTE 2 / 4 : DOS IDIOMAS" },
+        dossier3: { pct: 62, label: "EXPEDIENTE 3 / 4 : ¿POR QUÉ SE HABLA?" },
+        dossier4: { pct: 84, label: "EXPEDIENTE 4 / 4 : CULTURA Y DEBATE" },
+        finale: { pct: 95, label: "PROTOCOLO FINAL : VEREDICTO" },
+        summary: { pct: 100, label: "MISIÓN COMPLETADA" }
+      };
+
+      const info = stepMap[gameState.screen] || { pct: 0, label: "" };
+      if (progressFill) progressFill.style.width = `${info.pct}%`;
+      if (stepLabel) stepLabel.textContent = info.label;
+    }
+
+    function startTimer() {
+      clearInterval(gameState.timerInterval);
+      gameState.timerInterval = setInterval(() => {
+        if (gameState.secondsRemaining > 0) {
+          gameState.secondsRemaining--;
+          if (
+            gameState.secondsRemaining === GAME_DATA.halfTimeSeconds &&
+            !gameState.halfTimeAlertTriggered
+          ) {
+            gameState.halfTimeAlertTriggered = true;
+            SoundFX.alert();
+            showToast(
+              "⏳ ALERTA DE MITAD DE TIEMPO",
+              "Quedan 20 minutos antes del borrado automático de Archivo Vivo.",
+              "info"
+            );
+          }
+          updateHud();
+        } else {
+          clearInterval(gameState.timerInterval);
+          SoundFX.alert();
+          showToast(
+            "⏰ TIEMPO AGOTADO",
+            "El límite de 40 minutos ha terminado, pero podéis concluir vuestra investigación.",
+            "error"
+          );
+        }
+      }, 1000);
+    }
+
+    function startGame() {
+      const input = document.getElementById("teamNameInput");
+      const name = input ? input.value.trim() : "";
+      if (!name) {
+        SoundFX.error();
+        showToast(
+          "⚠️ IDENTIFICACIÓN REQUERIDA",
+          "Escribid el nombre de vuestro equipo (2 a 5 alumnos) antes de iniciar la misión.",
+          "error"
+        );
+        return;
+      }
+      SoundFX.unlock();
+      gameState.teamName = name;
+      gameState.startTimeTimestamp = Date.now();
+      gameState.screen = "dossier1";
+      startTimer();
+      renderCurrentScreen(true);
+    }
+
+    function toggle30sTimer() {
+      SoundFX.click();
+      if (gameState.isRecordingSim) {
+        clearInterval(gameState.recordInterval);
+        gameState.isRecordingSim = false;
+        gameState.recordTimerSeconds = 30;
+        renderCurrentScreen();
+        return;
+      }
+      gameState.isRecordingSim = true;
+      gameState.recordTimerSeconds = 30;
+      renderCurrentScreen();
+
+      gameState.recordInterval = setInterval(() => {
+        gameState.recordTimerSeconds--;
+        if (gameState.recordTimerSeconds <= 0) {
+          clearInterval(gameState.recordInterval);
+          gameState.isRecordingSim = false;
+          gameState.recordTimerSeconds = 30;
+          SoundFX.unlock();
+          showToast("🎙️ ENSAYO DE 30s COMPLETADO", "¡Buen ritmo oral! Ya podéis transmitir el veredicto.", "success");
+        }
+        renderCurrentScreen();
+      }, 1000);
+    }
+
+    function selectFinalVote(choice) {
+      SoundFX.click();
+      gameState.finaleVote = choice;
+      renderCurrentScreen();
+    }
+
+    function renderCurrentScreen(scrollToTop = false) {
+      const main = document.getElementById("appMain");
+      if (!main) return;
+
+      updateHud();
+
+      switch (gameState.screen) {
+        case "intro":
+          main.innerHTML = renderIntroScreen();
+          break;
+        case "dossier1":
+          main.innerHTML = renderDossier1();
+          break;
+        case "dossier2":
+          main.innerHTML = renderDossier2();
+          break;
+        case "dossier3":
+          main.innerHTML = renderDossier3();
+          break;
+        case "dossier4":
+          main.innerHTML = renderDossier4();
+          break;
+        case "finale":
+          main.innerHTML = renderFinaleScreen();
+          break;
+        case "summary":
+          main.innerHTML = renderSummaryScreen();
+          break;
+        default:
+          main.innerHTML = renderIntroScreen();
+      }
+      if (scrollToTop) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function requestHint(dossierNum, hintIndex) {
+      SoundFX.click();
+      const alreadyUnlocked = gameState.hintsUsed[dossierNum].includes(hintIndex);
+      if (alreadyUnlocked) return;
+
+      const cost = GAME_DATA.hintPenalty;
+      const modal = document.getElementById("hintModal");
+      const text = document.getElementById("hintModalText");
+      const confirmBtn = document.getElementById("confirmHintBtn");
+
+      text.textContent = `Desbloquear la Pista ${hintIndex + 1} restará ${cost} puntos a la puntuación de vuestro equipo. ¿Deseáis continuar?`;
+      modal.style.display = "flex";
+
+      confirmBtn.onclick = () => {
+        SoundFX.click();
+        gameState.hintsUsed[dossierNum].push(hintIndex);
+        deductPoints(cost, `Uso de la Pista ${hintIndex + 1}`, dossierNum);
+        closeHintModal();
+        renderCurrentScreen();
+        showToast("💡 PISTA DESBLOQUEADA", `Se han descontado ${cost} puntos. Revisa el panel de pistas abajo.`, "info");
+      };
+    }
+
+    function requestTranscript(dossierNum) {
+      SoundFX.click();
+      if (gameState.transcriptUnlocked[dossierNum]) return;
+
+      const cost = GAME_DATA.transcriptPenalty;
+      const modal = document.getElementById("hintModal");
+      const text = document.getElementById("hintModalText");
+      const confirmBtn = document.getElementById("confirmHintBtn");
+
+      text.textContent = `Desbloquear la transcripción escrita de esta grabación restará ${cost} puntos a vuestro equipo. ¿Deseáis continuar?`;
+      modal.style.display = "flex";
+
+      confirmBtn.onclick = () => {
+        SoundFX.click();
+        gameState.transcriptUnlocked[dossierNum] = true;
+        deductPoints(cost, "Desbloqueo de la transcripción escrita del audio", dossierNum);
+        closeHintModal();
+        renderCurrentScreen();
+        showToast("📄 TRANSCRIPCIÓN DESBLOQUEADA", `Se han descontado ${cost} puntos. Ya podéis leer el texto completo de la cinta.`, "info");
+      };
+    }
+
+    /**
+     * =========================================================================
+     * COMPOSANT LECTEUR VOCAROO INTÉGRÉ + TRANSCRIPTION OPTIONNELLE
+     * =========================================================================
+     */
+    function renderAudioPlayer(dossierObj) {
+      const id = dossierObj.id;
+      const isTranscriptOpen = gameState.transcriptUnlocked[id];
+
+      return `
+        <div class="audio-player-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.85rem;">
+            <div>
+              <div style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--gold-primary);">
+                ${dossierObj.audioLabel}
+              </div>
+              <div style="font-size: 0.84rem; color: var(--text-muted); margin-top: 0.2rem;">
+                Pulsa el botón <strong style="color: var(--gold-bright);">Play</strong> del reproductor integrado para escuchar el archivo:
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <a href="${dossierObj.vocarooPageUrl}" target="_blank" rel="noopener noreferrer" class="btn-outline" style="text-decoration: none; display: inline-flex; align-items: center;" title="Abrir en Vocaroo">
+                🔗 Abrir en Vocaroo
+              </a>
+              <button
+                class="btn-outline"
+                onclick="requestTranscript(${id})"
+                ${isTranscriptOpen ? "disabled" : ""}
+              >
+                ${isTranscriptOpen ? "✓ Transcripción abierta" : `📄 Ver transcripción (-${GAME_DATA.transcriptPenalty} pts)`}
+              </button>
+            </div>
+          </div>
+
+          <div style="background: #070709; border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 10px; padding: 0.65rem; display: flex; align-items: center; justify-content: center;">
+            <iframe
+              width="100%"
+              height="60"
+              style="max-width: 460px; border-radius: 6px;"
+              src="https://vocaroo.com/embed/${dossierObj.vocarooId}?autoplay=0"
+              frameborder="0"
+              allow="autoplay"
+              title="Reproductor Vocaroo Expediente 0${id}"
+            ></iframe>
+          </div>
+
+          ${
+            isTranscriptOpen
+              ? `
+              <div class="doc-fragment animate-in" style="margin: 0.85rem 0 0;">
+                <div class="doc-fragment-label">
+                  <span>TRANSCRIPCIÓN OFICIAL DEL ARCHIVO SONORO #0${id}</span>
+                </div>
+                <p style="font-style: italic; color: #f2ede2; line-height: 1.65;">«${dossierObj.transcript}»</p>
+              </div>
+              `
+              : `<div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.55rem;">
+                  🎧 Escuchad atentamente la grabación en equipo para extraer los datos clave.
+                </div>`
+          }
+        </div>
+      `;
+    }
+
+    function stopAllDossierAudios() {
+      // Arrête proprement les lecteurs Vocaroo lors du changement d'étape
+      document.querySelectorAll("iframe[src*='vocaroo.com/embed']").forEach((iframe) => {
+        iframe.src = iframe.src;
+      });
+    }
+
+    function seekDossierAudio(event, id) {
+      const audio = document.getElementById(`audioEl-${id}`);
+      if (!audio || !isFinite(audio.duration)) return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      audio.currentTime = ratio * audio.duration;
+    }
+
+    function onDossierAudioTimeUpdate(id) {
+      const audio = document.getElementById(`audioEl-${id}`);
+      const fill = document.getElementById(`audioFill-${id}`);
+      const label = document.getElementById(`audioTime-${id}`);
+      if (!audio) return;
+
+      if (fill && isFinite(audio.duration) && audio.duration > 0) {
+        fill.style.width = `${(audio.currentTime / audio.duration) * 100}%`;
+      }
+      if (label) {
+        label.textContent = `${formatAudioSeconds(audio.currentTime)} / ${formatAudioSeconds(audio.duration)}`;
+      }
+    }
+
+    function onDossierAudioEnded(id) {
+      const btn = document.getElementById(`playBtn-${id}`);
+      const wf = document.getElementById(`waveform-${id}`);
+      if (btn) btn.innerHTML = "▶ REPRODUCIR AUDIO";
+      if (wf) wf.classList.remove("playing");
+    }
+
+    function stopAllDossierAudios() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      [1, 2, 3, 4].forEach((id) => {
+        gameState.isSpeechPlaying[id] = false;
+        const audio = document.getElementById(`audioEl-${id}`);
+        if (audio && !audio.paused) {
+          audio.pause();
+        }
+      });
+    }
+
+    function renderHintsSection(dossierNum, hintsArray) {
+      const unlocked = gameState.hintsUsed[dossierNum] || [];
+      let buttonsHtml = "";
+
+      hintsArray.forEach((_, idx) => {
+        const isUnlocked = unlocked.includes(idx);
+        const isPreviousUnlocked = idx === 0 || unlocked.includes(idx - 1);
+        const cost = GAME_DATA.hintPenalty;
+
+        buttonsHtml += `
+          <button
+            class="btn-outline"
+            onclick="requestHint(${dossierNum}, ${idx})"
+            ${isUnlocked || !isPreviousUnlocked ? "disabled" : ""}
+          >
+            ${isUnlocked ? `✓ Pista ${idx + 1} abierta` : `💡 Pista ${idx + 1} (-${cost} pts)`}
+          </button>
+        `;
+      });
+
+      let revealedHtml = "";
+      unlocked.sort().forEach((idx) => {
+        revealedHtml += `<div class="hint-revealed"><strong>Pista ${idx + 1}:</strong> ${hintsArray[idx]}</div>`;
+      });
+
+      return `
+        <div class="hints-panel">
+          <div style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.6rem;">
+            ¿BLOQUEADOS? SISTEMA DE PISTAS PROGRESIVAS DEL GUARDIÁN:
+          </div>
+          <div class="hints-buttons">${buttonsHtml}</div>
+          ${revealedHtml}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ÉCRAN D'ACCUEIL NARRATIF
+    // =========================================================================
+    function renderIntroScreen() {
+      return `
+        <div class="animate-in" style="max-width: 820px; margin: 1.5rem auto;">
+          <div style="text-align: center; margin-bottom: 1.5rem;">
+            <span class="badge-terminal"><span class="pulse-dot"></span> TERMINAL ARCHIVO VIVO // AÑO 2080</span>
+            <h1 class="font-display gold-text" style="font-size: clamp(2rem, 4.5vw, 3.1rem); margin-top: 0.85rem; line-height: 1.15;">
+              ${GAME_DATA.title}
+            </h1>
+            <p class="font-literary" style="font-size: 1.35rem; color: var(--text-muted); margin-top: 0.4rem;">
+              El spanglish y la riqueza de los mestizajes en el mundo hispánico
+            </p>
+          </div>
+
+          <div class="card-archive">
+            <div class="guardian-box">
+              <div class="guardian-header">
+                <span>◈ TRANSMISIÓN ENCRIPTADA — EL GUARDIÁN DEL ARCHIVO</span>
+              </div>
+              <p class="guardian-text">${GAME_DATA.intro.guardianMessage}</p>
+            </div>
+
+            <div class="doc-fragment">
+              <div class="doc-fragment-label">
+                <span>PROTOCOLO DE EMERGENCIA // COMPRENSIÓN ORAL</span>
+                <span>TIEMPO LÍMITE: 40:00</span>
+              </div>
+              <p>${GAME_DATA.intro.missionBrief}</p>
+              <p style="color: var(--gold-bright); font-size: 0.92rem; margin-top: 0.6rem;">
+                Pregunta clave de la investigación: <strong>«¿Es el spanglish una amenaza para la lengua española?»</strong>
+              </p>
+            </div>
+
+            <div style="margin-top: 1.35rem;">
+              <label for="teamNameInput" style="display: block; font-family: var(--font-mono); font-size: 0.85rem; color: var(--gold-bright); margin-bottom: 0.5rem;">
+                IDENTIFICACIÓN DEL EQUIPO (2 a 5 lingüistas del futuro):
+              </label>
+              <input
+                type="text"
+                id="teamNameInput"
+                class="input-archive"
+                placeholder="Ej.: Los Guardianes de Cervantes / Equipo Frontera..."
+                maxlength="42"
+                value="${gameState.teamName}"
+              />
+            </div>
+
+            <div style="margin-top: 1.65rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+              <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">
+                ✦ Puntuación inicial: 1000 pts &nbsp;|&nbsp; 4 Archivos Sonoros + Veredicto
+              </div>
+              <button class="btn-gold" onclick="startGame()">
+                INICIAR INMERSIÓN EN 2080 ➔
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // DOSSIER 1 : LA FRONTERA (Audio 1 + Carte SVG interactive + Frise)
+    // =========================================================================
+    function renderDossier1() {
+      const d1 = GAME_DATA.dossier1;
+      const hotspotsSvg = d1.mapHotspots
+        .map((spot) => {
+          const isVisited = gameState.d1VisitedHotspots.includes(spot.id);
+          return `
+          <g class="map-hotspot" onclick="inspectMapHotspot('${spot.id}')">
+            <circle cx="${spot.x}" cy="${spot.y}" r="13" fill="${isVisited ? "rgba(56, 193, 114, 0.25)" : "rgba(212, 175, 55, 0.18)"}" />
+            <circle cx="${spot.x}" cy="${spot.y}" r="6.5" fill="${isVisited ? "#38c172" : "#f3d06b"}" stroke="#070709" stroke-width="1.5" />
+            <text x="${spot.x}" y="${spot.y - 11}" fill="${isVisited ? "#9ae6b4" : "#f3d06b"}" font-size="9.5" font-family="JetBrains Mono, monospace" text-anchor="middle" font-weight="bold">
+              ${spot.name}
+            </text>
+          </g>
+        `;
+        })
+        .join("");
+
+      const timelineHtml = gameState.d1Timeline
+        .map(
+          (item, index) => `
+          <div class="timeline-item">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <span style="font-family: var(--font-mono); color: var(--gold-bright); font-weight: bold;">#${index + 1}</span>
+              <span style="font-size: 0.9rem; color: #ece7dc;">${item.text}</span>
+            </div>
+            <div class="timeline-controls">
+              <button class="btn-step" onclick="moveTimelineItem(${index}, -1)" title="Subir">▲</button>
+              <button class="btn-step" onclick="moveTimelineItem(${index}, 1)" title="Bajar">▼</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      return `
+        <div class="card-archive animate-in">
+          <div class="badge-terminal" style="margin-bottom: 0.75rem;">${d1.codeTitle}</div>
+          <h2 class="font-display gold-text" style="font-size: 1.65rem; margin-bottom: 1rem;">
+            Enigma I : El mapa de los orígenes
+          </h2>
+
+          <div class="guardian-box">
+            <div class="guardian-header">◈ EL GUARDIÁN DEL ARCHIVO</div>
+            <p class="guardian-text">${d1.guardianIntro}</p>
+          </div>
+
+          ${renderAudioPlayer(d1)}
+
+          <div class="dossier1-grid">
+            <div class="map-container">
+              <div>
+                <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--gold-bright); margin-bottom: 0.5rem;">
+                  1. LOCALIZA EN EL MAPA LOS 3 TERRITORIOS DEL SIGLO XIX CITADOS EN EL AUDIO:
+                </div>
+                <svg viewBox="0 0 420 245" style="width: 100%; height: auto; background: #050508; border-radius: 8px; border: 1px solid rgba(212,175,55,0.2);">
+                  <path d="M 45,45 L 375,45 L 365,115 L 330,210 L 305,205 L 295,175 L 245,180 L 220,215 L 185,180 L 110,165 L 65,145 Z"
+                        fill="rgba(212, 175, 55, 0.05)" stroke="rgba(212, 175, 55, 0.35)" stroke-width="1.5" />
+                  <path d="M 75,148 Q 150,158 220,198" fill="none" stroke="#e04f5f" stroke-width="2.2" stroke-dasharray="5,4" />
+                  <text x="135" y="182" fill="#ff9aa5" font-size="8.5" font-family="JetBrains Mono, monospace">FRONTERA MÉXICO - EE.UU. (1848)</text>
+                  <text x="210" y="92" fill="rgba(255,255,255,0.2)" font-size="14" font-family="Cinzel, serif" text-anchor="middle">ESTADOS UNIDOS</text>
+                  <text x="145" y="218" fill="rgba(255,255,255,0.2)" font-size="12" font-family="Cinzel, serif" text-anchor="middle">MÉXICO</text>
+                  ${hotspotsSvg}
+                </svg>
+              </div>
+              <div class="map-info-banner" id="mapInfoBanner">
+                ${gameState.d1SelectedHotspot}
+              </div>
+            </div>
+
+            <div>
+              <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--gold-bright); margin-bottom: 0.5rem;">
+                2. ORDENA LA CRONOLOGÍA SEGÚN LA GRABACIÓN:
+              </div>
+              <div class="timeline-list">
+                ${timelineHtml}
+              </div>
+            </div>
+          </div>
+
+          <div style="background: rgba(212,175,55,0.06); border: 1px solid rgba(212,175,55,0.3); border-radius: var(--radius-md); padding: 1.15rem; margin-top: 1rem;">
+            <label for="d1CodeInput" style="display: block; font-family: var(--font-mono); font-size: 0.85rem; color: var(--gold-bright); margin-bottom: 0.5rem;">
+              3. CLAVE DE ACCESO (Formato: AÑO_CLAVE-COMUNIDAD_CITADA, ej.: 1999-HISPANO):
+            </label>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <input
+                type="text"
+                id="d1CodeInput"
+                class="input-archive"
+                style="flex: 1; min-width: 220px; text-transform: uppercase;"
+                placeholder="Introduce el código alfanumérico..."
+                value="${gameState.d1CodeInput}"
+                oninput="gameState.d1CodeInput = this.value"
+              />
+              <button class="btn-gold" onclick="validateDossier1()">
+                VALIDAR EXPEDIENTE I ➔
+              </button>
+            </div>
+          </div>
+
+          ${renderHintsSection(1, d1.hints)}
+        </div>
+      `;
+    }
+
+    function inspectMapHotspot(spotId) {
+      SoundFX.click();
+      const spot = GAME_DATA.dossier1.mapHotspots.find((s) => s.id === spotId);
+      if (spot) {
+        if (!gameState.d1VisitedHotspots.includes(spotId)) {
+          gameState.d1VisitedHotspots.push(spotId);
+        }
+        gameState.d1SelectedHotspot = `📍 ${spot.info}`;
+        renderCurrentScreen();
+      }
+    }
+
+    function moveTimelineItem(index, direction) {
+      SoundFX.click();
+      const newIndex = index + direction;
+      if (newIndex < 0 || newIndex >= gameState.d1Timeline.length) return;
+      const arr = gameState.d1Timeline;
+      [arr[index], arr[newIndex]] = [arr[newIndex], arr[index]];
+      renderCurrentScreen();
+    }
+
+    function validateDossier1() {
+      const requiredSpots = ["ca", "nm", "tx"];
+      const hasExplored19th = requiredSpots.every((id) =>
+        gameState.d1VisitedHotspots.includes(id)
+      );
+      const isOrderCorrect = gameState.d1Timeline.every(
+        (item, idx) => item.correctOrder === idx + 1
+      );
+      const cleanCode = (gameState.d1CodeInput || "").trim().toUpperCase();
+      const isCodeCorrect = GAME_DATA.dossier1.acceptedCodes.includes(cleanCode);
+
+      if (!hasExplored19th) {
+        SoundFX.error();
+        deductPoints(
+          GAME_DATA.wrongAnswerPenalty,
+          "Falta localizar en el mapa los 3 territorios del siglo XIX (Dossier 1)",
+          1
+        );
+        showToast(
+          "❌ INSPECCIÓN GEOGRÁFICA INCOMPLETA (-15 PTS)",
+          "Haz clic en los 3 territorios mexicanos del siglo XIX citados en el audio (California, Nuevo México y Texas).",
+          "error"
+        );
+        return;
+      }
+
+      if (!isOrderCorrect) {
+        SoundFX.error();
+        deductPoints(
+          GAME_DATA.wrongAnswerPenalty,
+          "Orden cronológico incorrecto en el Dossier 1 (La frontera)",
+          1
+        );
+        showToast(
+          "❌ CRONOLOGÍA INCORRECTA (-15 PTS)",
+          "Revisa el orden histórico del audio: Siglo XIX (1848) → Siglo XX (inmigración) → Hoy.",
+          "error"
+        );
+        return;
+      }
+
+      if (!isCodeCorrect) {
+        SoundFX.error();
+        deductPoints(
+          GAME_DATA.wrongAnswerPenalty,
+          `Código erróneo introducido en Dossier 1 (${cleanCode || "vacío"})`,
+          1
+        );
+        showToast(
+          "❌ CÓDIGO DENEGADO (-15 PTS)",
+          "Revisa el año del siglo XIX (1848) y el término usado en el audio para las comunidades hispanas en EE. UU.",
+          "error"
+        );
+        return;
+      }
+
+      stopAllDossierAudios();
+      SoundFX.unlock();
+      showToast(
+        "✓ EXPEDIENTE 01 DESBLOQUEADO",
+        "Llave histórica verificada (1848-CHICANO). Accediendo a la segunda grabación...",
+        "success"
+      );
+      gameState.screen = "dossier2";
+      renderCurrentScreen(true);
+    }
+
+    // =========================================================================
+    // DOSSIER 2 : DOS IDIOMAS, MUCHAS FORMAS (Audio 2 + Association)
+    // =========================================================================
+    function renderDossier2() {
+      const d2 = GAME_DATA.dossier2;
+      const rowsHtml = d2.pairs
+        .map((pair, idx) => {
+          const optionsHtml = d2.categories
+            .map(
+              (cat) =>
+                `<option value="${cat.value}" ${gameState.d2Answers[pair.id] === cat.value ? "selected" : ""}>${cat.label}</option>`
+            )
+            .join("");
+
+          return `
+            <div class="match-row">
+              <div>
+                <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--gold-primary);">MUESTRA #0${idx + 1}</span>
+                <div style="font-size: 1.02rem; font-weight: 600; color: #f6f1e3; margin-top: 0.25rem;">
+                  ${pair.example}
+                </div>
+              </div>
+              <div>
+                <select class="select-archive" onchange="updateD2Answer('${pair.id}', this.value)">
+                  ${optionsHtml}
+                </select>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      return `
+        <div class="card-archive animate-in">
+          <div class="badge-terminal" style="margin-bottom: 0.75rem;">${d2.codeTitle}</div>
+          <h2 class="font-display gold-text" style="font-size: 1.65rem; margin-bottom: 1rem;">
+            Enigma II : Anatomía del bilingüismo
+          </h2>
+
+          <div class="guardian-box">
+            <div class="guardian-header">◈ EL GUARDIÁN DEL ARCHIVO</div>
+            <p class="guardian-text">${d2.guardianIntro}</p>
+          </div>
+
+          ${renderAudioPlayer(d2)}
+
+          <div style="margin: 1.25rem 0;">
+            <div style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--gold-bright); margin-bottom: 0.75rem;">
+              ASOCIA CADA EJEMPLO CON EL FENÓMENO LINGÜÍSTICO EXPLICADO EN EL AUDIO:
+            </div>
+            ${rowsHtml}
+          </div>
+
+          ${
+            gameState.d2PairsValidated
+              ? `
+              <div class="animate-in" style="background: rgba(56, 193, 114, 0.12); border: 1px solid var(--emerald-ok); border-radius: var(--radius-md); padding: 1.15rem; margin-top: 1rem;">
+                <div style="font-family: var(--font-mono); color: #9ae6b4; font-weight: bold; margin-bottom: 0.45rem;">
+                  ✓ ANÁLISIS LINGÜÍSTICO CONFIRMADO — ENIGMA DE LA CLAVE FINAL:
+                </div>
+                <p style="font-size: 0.95rem; color: #f6f1e3; margin-bottom: 0.85rem;">
+                  Para abrir el Expediente 03, escribe la palabra clave (9 letras) que corresponde a esta definición: <br/>
+                  <strong style="color: var(--gold-bright);">«Define la mezcla de dos culturas (y dos lenguas).»</strong>
+                </p>
+                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                  <input
+                    type="text"
+                    class="input-archive"
+                    style="flex: 1; min-width: 200px; text-transform: uppercase;"
+                    placeholder="Escribe la palabra clave de 9 letras..."
+                    value="${gameState.d2CodeInput}"
+                    oninput="gameState.d2CodeInput = this.value"
+                  />
+                  <button class="btn-gold" onclick="proceedFromDossier2()">
+                    DESBLOQUEAR EXPEDIENTE III ➔
+                  </button>
+                </div>
+              </div>
+              `
+              : `
+              <div style="text-align: right; margin-top: 1rem;">
+                <button class="btn-gold" onclick="validateDossier2()">
+                  VERIFICAR ASOCIACIONES ➔
+                </button>
+              </div>
+              `
+          }
+
+          ${renderHintsSection(2, d2.hints)}
+        </div>
+      `;
+    }
+
+    function updateD2Answer(pairId, value) {
+      SoundFX.click();
+      gameState.d2Answers[pairId] = value;
+    }
+
+    function validateDossier2() {
+      const pairs = GAME_DATA.dossier2.pairs;
+      const allAnswered = pairs.every((p) => gameState.d2Answers[p.id] !== "");
+      if (!allAnswered) {
+        SoundFX.error();
+        showToast("⚠️ CAMPOS INCOMPLETOS", "Debéis seleccionar una categoría para las cuatro muestras.", "error");
+        return;
+      }
+
+      const allCorrect = pairs.every(
+        (p) => gameState.d2Answers[p.id] === p.correctCategory
+      );
+
+      if (!allCorrect) {
+        SoundFX.error();
+        deductPoints(
+          GAME_DATA.wrongAnswerPenalty,
+          "Error en la clasificación de ejemplos lingüísticos (Dossier 2)",
+          2
+        );
+        showToast(
+          "❌ CLASIFICACIÓN INCORRECTA (-15 PTS)",
+          "Al menos una muestra no corresponde a su mecanismo lingüístico. Escucha de nuevo la grabación 02.",
+          "error"
+        );
+        return;
+      }
+
+      SoundFX.unlock();
+      gameState.d2PairsValidated = true;
+      renderCurrentScreen();
+    }
+
+    function proceedFromDossier2() {
+      const code = (gameState.d2CodeInput || "").trim().toUpperCase();
+      if (code !== GAME_DATA.dossier2.unlockedCode) {
+        SoundFX.error();
+        deductPoints(
+          GAME_DATA.wrongAnswerPenalty,
+          `Palabra clave errónea en la definición del Dossier 2 (${code || "vacío"})`,
+          2
+        );
+        showToast(
+          "❌ PALABRA CLAVE INCORRECTA (-15 PTS)",
+          "Piensa en el término de 9 letras que define la mezcla de dos culturas y dos lenguas (empieza por M...).",
+          "error"
+        );
+        return;
+      }
+      stopAllDossierAudios();
+      SoundFX.unlock();
+      gameState.screen = "dossier3";
+      renderCurrentScreen(true);
+    }
+
+    // =========================================================================
+    // DOSSIER 3 : ¿POR QUÉ SE HABLA SPANGLISH? (Audio 3 + QCM multiple)
+    // =========================================================================
+    function renderDossier3() {
+      const d3 = GAME_DATA.dossier3;
+
+      const optionsHtml = d3.options
+        .map((opt) => {
+          const isSelected = gameState.d3SelectedOptions.includes(opt.id);
+          return `
+            <div class="option-card ${isSelected ? "selected" : ""}" onclick="toggleD3Option('${opt.id}')">
+              <div class="option-checkbox">${isSelected ? "✓" : ""}</div>
+              <div style="font-size: 0.95rem; color: #f0ece1;">${opt.text}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      return `
+        <div class="card-archive animate-in">
+          <div class="badge-terminal" style="margin-bottom: 0.75rem;">${d3.codeTitle}</div>
+          <h2 class="font-display gold-text" style="font-size: 1.65rem; margin-bottom: 1rem;">
+            Enigma III : Razones de uso y mestizaje
+          </h2>
+
+          <div class="guardian-box">
+            <div class="guardian-header">◈ EL GUARDIÁN DEL ARCHIVO</div>
+            <p class="guardian-text">${d3.guardianIntro}</p>
+          </div>
+
+          ${renderAudioPlayer(d3)}
+
+          <div style="margin-top: 1.25rem;">
+            <div style="font-family: var(--font-mono); font-size: 0.84rem; color: var(--gold-bright); margin-bottom: 0.75rem;">
+              1. SELECCIONA LAS 4 AFIRMACIONES QUE CORRESPONDEN REALMENTE AL AUDIO 03:
+            </div>
+            ${optionsHtml}
+          </div>
+
+          ${
+            gameState.d3QcmValidated
+              ? `
+              <div class="animate-in" style="background: rgba(56, 193, 114, 0.12); border: 1px solid var(--emerald-ok); border-radius: var(--radius-md); padding: 1.15rem; margin-top: 1.25rem;">
+                <div style="font-family: var(--font-mono); color: #9ae6b4; font-weight: bold; margin-bottom: 0.45rem;">
+                  ✓ RAZONES VERIFICADAS — DESAFÍO DE MEMORIA AUDITIVA:
+                </div>
+                <p style="font-size: 0.95rem; color: #f6f1e3; margin-bottom: 0.85rem;">
+                  Completa la frase clave pronunciada en la grabación 03 para generar la 3ª llave de acceso: <br/>
+                  <strong style="color: var(--gold-bright);">«Para muchos hablantes, cambiar de lengua no significa olvidar una cultura: significa moverse entre ___ ______ (9 letras).»</strong>
+                </p>
+                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                  <input
+                    type="text"
+                    class="input-archive"
+                    style="flex: 1; min-width: 220px; text-transform: uppercase;"
+                    placeholder="Escribe las dos palabras clave..."
+                    value="${gameState.d3CodeInput}"
+                    oninput="gameState.d3CodeInput = this.value"
+                  />
+                  <button class="btn-gold" onclick="proceedFromDossier3()">
+                    DESBLOQUEAR EXPEDIENTE IV ➔
+                  </button>
+                </div>
+              </div>
+              `
+              : `
+              <div style="text-align: right; margin-top: 1.25rem;">
+                <button class="btn-gold" onclick="validateDossier3()">
+                  VERIFICAR SELECCIÓN ➔
+                </button>
+              </div>
+              `
+          }
+
+          ${renderHintsSection(3, d3.hints)}
+        </div>
+      `;
+    }
+
+    function toggleD3Option(optId) {
+      SoundFX.click();
+      const idx = gameState.d3SelectedOptions.indexOf(optId);
+      if (idx >= 0) {
+        gameState.d3SelectedOptions.splice(idx, 1);
+      } else {
+        gameState.d3SelectedOptions.push(optId);
+      }
+      renderCurrentScreen();
+    }
+
+    function validateDossier3() {
+      const correctIds = GAME_DATA.dossier3.options
+        .filter((o) => o.isCorrect)
+        .map((o) => o.id)
+        .sort();
+      const selected = [...gameState.d3SelectedOptions].sort();
+
+      const isExact =
+        correctIds.length === selected.length &&
+        correctIds.every((val, idx) => val === selected[idx]);
+
+      if (!isExact) {
+        SoundFX.error();
+        deductPoints(
+          GAME_DATA.wrongAnswerPenalty,
+          "Selección inexacta de razones en la grabación 03 (Dossier 3)",
+          3
+        );
+        showToast(
+          "❌ SELECCIÓN INEXACTA (-15 PTS)",
+          "Recuerda: son exactamente 4 afirmaciones verdaderas según el audio. Descarta las ideas falsas.",
+          "error"
+        );
+        return;
+      }
+
+      SoundFX.unlock();
+      gameState.d3QcmValidated = true;
+      renderCurrentScreen();
+    }
+
+    function proceedFromDossier3() {
+      const cleanCode = (gameState.d3CodeInput || "").trim().toUpperCase();
+      if (!GAME_DATA.dossier3.acceptedCodes.includes(cleanCode)) {
+        SoundFX.error();
+        deductPoints(
+          GAME_DATA.wrongAnswerPenalty,
+          `Expresión clave errónea en la mini-énigme del Dossier 3 (${cleanCode || "vacío"})`,
+          3
+        );
+        showToast(
+          "❌ EXPRESIÓN INCORRECTA (-15 PTS)",
+          "Escucha de nuevo la mitad de la grabación 03: '...significa moverse entre ___ ______'.",
+          "error"
+        );
+        return;
+      }
+
+      stopAllDossierAudios();
+      SoundFX.unlock();
+      showToast(
+        "✓ CLAVE FORJADA: DOSMUNDOS",
+        "Expediente 03 sellado. Accediendo a la última grabación...",
+        "success"
+      );
+      gameState.screen = "dossier4";
+      renderCurrentScreen(true);
+    }
+
+    // =========================================================================
+    // DOSSIER 4 : CULTURA Y DIVERSIDAD (Audio 4 + Débat + Devinette + Justif.)
+    // =========================================================================
+    function renderDossier4() {
+      const d4 = GAME_DATA.dossier4;
+      const nuancesHtml = d4.nuanceOptions
+        .map((opt) => {
+          const isSelected = gameState.d4SelectedNuances.includes(opt.id);
+          return `
+            <div class="option-card ${isSelected ? "selected" : ""}" onclick="toggleD4Nuance('${opt.id}')">
+              <div class="option-checkbox">${isSelected ? "✓" : ""}</div>
+              <div style="font-size: 0.94rem; color: #f0ece1;">${opt.text}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      return `
+        <div class="card-archive animate-in">
+          <div class="badge-terminal" style="margin-bottom: 0.75rem;">${d4.codeTitle}</div>
+          <h2 class="font-display gold-text" style="font-size: 1.65rem; margin-bottom: 1rem;">
+            Enigma IV : ¿Amenaza o riqueza cultural?
+          </h2>
+
+          <div class="guardian-box">
+            <div class="guardian-header">◈ EL GUARDIÁN DEL ARCHIVO</div>
+            <p class="guardian-text">${d4.guardianIntro}</p>
+          </div>
+
+          ${renderAudioPlayer(d4)}
+
+          <div style="font-family: var(--font-mono); font-size: 0.83rem; color: var(--gold-bright); margin: 1.15rem 0 0.65rem;">
+            1. HAZ CLIC EN LA POSTURA QUE CORRESPONDE A LO QUE EXPLICA EL AUDIO 04:
+          </div>
+          <div class="thesis-grid" style="margin-top: 0;">
+            <div
+              class="thesis-box thesis-danger"
+              style="cursor: pointer; transition: all 0.2s ease; ${gameState.d4SelectedThesis === "A" ? "border-width: 2px; border-color: #e04f5f; box-shadow: 0 0 18px rgba(224, 79, 95, 0.35); background: rgba(224, 79, 95, 0.16);" : "opacity: 0.85;"}"
+              onclick="selectD4Thesis('A')"
+            >
+              <div style="display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 0.78rem; color: #ff9aa5; margin-bottom: 0.35rem;">
+                <span>${d4.thesisA.title}</span>
+                <span>${gameState.d4SelectedThesis === "A" ? "◉ SELECCIONADA" : "○ ELEGIR"}</span>
+              </div>
+              <p style="font-style: italic; font-size: 0.96rem;">${d4.thesisA.quote}</p>
+            </div>
+            <div
+              class="thesis-box thesis-gold"
+              style="cursor: pointer; transition: all 0.2s ease; ${gameState.d4SelectedThesis === "B" ? "border-width: 2px; border-color: var(--gold-bright); box-shadow: 0 0 18px rgba(212, 175, 55, 0.35); background: rgba(212, 175, 55, 0.18);" : "opacity: 0.85;"}"
+              onclick="selectD4Thesis('B')"
+            >
+              <div style="display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 0.78rem; color: var(--gold-bright); margin-bottom: 0.35rem;">
+                <span>${d4.thesisB.title}</span>
+                <span>${gameState.d4SelectedThesis === "B" ? "◉ SELECCIONADA" : "○ ELEGIR"}</span>
+              </div>
+              <p style="font-style: italic; font-size: 0.96rem;">${d4.thesisB.quote}</p>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 1.5rem;">
+            <div style="font-family: var(--font-mono); font-size: 0.83rem; color: var(--gold-bright); margin-bottom: 0.65rem;">
+              2. JUSTIFICA TU ELECCIÓN HACIENDO CLIC EN LAS 3 FRASES DEL AUDIO 04:
+            </div>
+            ${nuancesHtml}
+          </div>
+
+          <div class="doc-fragment">
+            <div class="doc-fragment-label">
+              <span>3. ENIGMA LÓGICO DE LA IA // PALABRA CLAVE FINAL</span>
+            </div>
+            <p class="font-literary" style="font-size: 1.2rem; font-style: italic; color: var(--gold-bright); margin-bottom: 0.85rem;">
+              ${d4.riddle}
+            </p>
+            <input
+              type="text"
+              class="input-archive"
+              style="text-transform: uppercase;"
+              placeholder="Escribe la palabra clave de 10 letras..."
+              value="${gameState.d4KeywordInput}"
+              oninput="gameState.d4KeywordInput = this.value"
+            />
+          </div>
+
+          <div style="margin-top: 1.25rem;">
+            <label for="d4Justification" style="display: block; font-family: var(--font-mono); font-size: 0.83rem; color: var(--gold-bright); margin-bottom: 0.5rem;">
+              4. REDACTA UNA FRASE EN ESPAÑOL EXPLICANDO POR QUÉ ESTA PALABRA DEFINE EL SPANGLISH (UTILIZANDO «NO... SINO»):
+            </label>
+            <textarea
+              id="d4Justification"
+              class="input-archive"
+              placeholder="Redacta aquí tu frase en español utilizando «no... sino»..."
+              oninput="gameState.d4JustificationInput = this.value"
+            >${gameState.d4JustificationInput}</textarea>
+          </div>
+
+          ${
+            gameState.d4TeacherCheckReady
+              ? `
+              <div class="animate-in" style="background: rgba(212, 175, 55, 0.16); border: 2px solid var(--gold-bright); border-radius: var(--radius-md); padding: 1.25rem; margin-top: 1.35rem; text-align: center; box-shadow: 0 0 24px rgba(212, 175, 55, 0.25);">
+                <div style="font-family: var(--font-display); font-size: 1.3rem; color: var(--gold-bright); font-weight: 700; margin-bottom: 0.45rem;">
+                  📢 ¡LLAMA A TU PROFE PARA VERIFICAR LA FRASE!
+                </div>
+                <p style="font-size: 0.94rem; color: #f6f1e3; margin-bottom: 1rem;">
+                  Cuando tu profesor(a) haya validado vuestra frase en español, pulsad el botón para acceder al veredicto final de Archivo Vivo.
+                </p>
+                <button class="btn-gold" onclick="proceedFromDossier4()">
+                  FRASE VERIFICADA POR EL PROFE — IR AL VEREDICTO ➔
+                </button>
+              </div>
+              `
+              : `
+              <div style="text-align: right; margin-top: 1.35rem;">
+                <button class="btn-gold" onclick="validateDossier4()">
+                  VALIDAR EXPEDIENTE IV ➔
+                </button>
+              </div>
+              `
+          }
+
+          ${renderHintsSection(4, d4.hints)}
+        </div>
+      `;
+    }
+
+    function selectD4Thesis(choice) {
+      SoundFX.click();
+      gameState.d4SelectedThesis = choice;
+      renderCurrentScreen();
+    }
+
+    function toggleD4Nuance(id) {
+      SoundFX.click();
+      const idx = gameState.d4SelectedNuances.indexOf(id);
+      if (idx >= 0) gameState.d4SelectedNuances.splice(idx, 1);
+      else gameState.d4SelectedNuances.push(id);
+      renderCurrentScreen();
+    }
+
+    function validateDossier4() {
+      const d4 = GAME_DATA.dossier4;
+
+      if (!gameState.d4SelectedThesis) {
+        SoundFX.error();
+        showToast(
+          "⚠️ POSTURA NO SELECCIONADA",
+          "Haz clic primero en la Postura A o en la Postura B según lo que explica el audio 04.",
+          "error"
+        );
+        return;
+      }
+
+      if (gameState.d4SelectedThesis !== "B") {
+        SoundFX.error();
+        deductPoints(
+          GAME_DATA.wrongAnswerPenalty,
+          "Elección de la postura purista (Postura A) contraria al audio 04 (Dossier 4)",
+          4
+        );
+        showToast(
+          "❌ POSTURA INCORRECTA (-15 PTS)",
+          "La grabación 04 demuestra que el spanglish es una expresión cultural y artística, no una destrucción del español. Selecciona la Postura B.",
+          "error"
+        );
+        return;
+      }
+
+      const correctNuances = d4.nuanceOptions
+        .filter((o) => o.isCorrect)
+        .map((o) => o.id)
+        .sort();
+      const selected = [...gameState.d4SelectedNuances].sort();
+
+      const nuancesOk =
+        correctNuances.length === selected.length &&
+        correctNuances.every((val, idx) => val === selected[idx]);
+
+      if (!nuancesOk) {
+        SoundFX.error();
+        deductPoints(
+          GAME_DATA.wrongAnswerPenalty,
+          "Selección incorrecta de argumentos culturales (Dossier 4)",
+          4
+        );
+        showToast(
+          "❌ JUSTIFICACIÓN INEXACTA (-15 PTS)",
+          "Debes hacer clic exactamente en las 3 frases presentes en la grabación 04.",
+          "error"
+        );
+        return;
+      }
+
+      const cleanKeyword = (gameState.d4KeywordInput || "").trim().toUpperCase();
+      if (!d4.acceptedKeywords.includes(cleanKeyword)) {
+        SoundFX.error();
+        deductPoints(
+          GAME_DATA.wrongAnswerPenalty,
+          `Palabra clave errónea en la adivinanza del Dossier 4 (${cleanKeyword || "vacío"})`,
+          4
+        );
+        showToast(
+          "❌ PALABRA CLAVE INCORRECTA (-15 PTS)",
+          "Escucha el final de la grabación 04: 10 letras, empieza por D... y designa la variedad del mundo hispánico.",
+          "error"
+        );
+        return;
+      }
+
+      const justif = (gameState.d4JustificationInput || "").trim().toLowerCase();
+      const hasMinLength = justif.split(/\s+/).length >= 6;
+      const hasConcept = d4.justificationKeywords.some((kw) => justif.includes(kw));
+      const hasNoSino = /\bno\b[\s\S]*\bsino\b/.test(justif);
+
+      if (!hasMinLength || !hasConcept || !hasNoSino) {
+        SoundFX.error();
+        showToast(
+          "⚠️ JUSTIFICACIÓN INSUFICIENTE",
+          "Escribe una frase completa en español (mínimo 6 palabras) utilizando la estructura «no... sino» y vocabulario del tema.",
+          "error"
+        );
+        return;
+      }
+
+      stopAllDossierAudios();
+      SoundFX.unlock();
+      gameState.d4TeacherCheckReady = true;
+      showToast(
+        "📢 CONTROL DEL PROFESORADO",
+        "¡Llama a tu profe para verificar la frase antes de continuar!",
+        "info"
+      );
+      renderCurrentScreen();
+    }
+
+    function proceedFromDossier4() {
+      SoundFX.unlock();
+      showToast(
+        "✓ TODOS LOS EXPEDIENTES RESUELTOS",
+        "Accediendo al protocolo final de restauración de Archivo Vivo...",
+        "success"
+      );
+      gameState.screen = "finale";
+      renderCurrentScreen(true);
+    }
+
+    // =========================================================================
+    // DÉNOUEMENT FINAL : RECONSTRUCTION DE L'ARCHIVE & VOTE COLLECTIF
+    // =========================================================================
+    function renderFinaleScreen() {
+      const fin = GAME_DATA.finale;
+      return `
+        <div class="card-archive animate-in">
+          <div class="badge-terminal" style="margin-bottom: 0.75rem;">PROTOCOLO FINAL // VEREDICTO DE ARCHIVO VIVO</div>
+          <h2 class="font-display gold-text" style="font-size: 1.75rem; margin-bottom: 1rem;">
+            El veredicto de las dos voces
+          </h2>
+
+          <div class="guardian-box">
+            <div class="guardian-header">◈ EL GUARDIÁN DEL ARCHIVO</div>
+            <p class="guardian-text">${fin.guardianIntro}</p>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.35rem;">
+            <span class="badge-terminal">🔑 I: 1848-CHICANO</span>
+            <span class="badge-terminal">🔑 II: MESTIZAJE</span>
+            <span class="badge-terminal">🔑 III: DOSMUNDOS</span>
+            <span class="badge-terminal">🔑 IV: DIVERSIDAD</span>
+          </div>
+
+          <div class="doc-fragment">
+            <div class="doc-fragment-label">
+              <span>1. CÁPSULA DE MEMORIA (30 SEGUNDOS)</span>
+              <button class="btn-outline" style="padding: 0.3rem 0.7rem; font-size: 0.75rem;" onclick="toggle30sTimer()">
+                🎙️ ${gameState.isRecordingSim ? `GRABANDO... ${gameState.recordTimerSeconds}s` : "ENSAYAR ORAL 30s"}
+              </button>
+            </div>
+            <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 1rem;">
+              Redactad en equipo el mensaje oficial (y leedlo en voz alta en 30 segundos) incluyendo al menos dos datos exactos de las grabaciones y una conclusión matizada:
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+              <div>
+                <label style="display: block; font-weight: 600; color: var(--gold-bright); margin-bottom: 0.3rem;">
+                  «El spanglish no es una forma única. Nace del contacto entre…»
+                </label>
+                <input
+                  type="text"
+                  class="input-archive"
+                  style="font-family: var(--font-sans); color: var(--text-main);"
+                  placeholder="Completa la frase en español..."
+                  value="${gameState.finalePart1}"
+                  oninput="gameState.finalePart1 = this.value"
+                />
+              </div>
+
+              <div>
+                <label style="display: block; font-weight: 600; color: var(--gold-bright); margin-bottom: 0.3rem;">
+                  «Se utiliza porque…»
+                </label>
+                <input
+                  type="text"
+                  class="input-archive"
+                  style="font-family: var(--font-sans); color: var(--text-main);"
+                  placeholder="Completa la frase en español..."
+                  value="${gameState.finalePart2}"
+                  oninput="gameState.finalePart2 = this.value"
+                />
+              </div>
+
+              <div>
+                <label style="display: block; font-weight: 600; color: var(--gold-bright); margin-bottom: 0.3rem;">
+                  «También forma parte de…»
+                </label>
+                <input
+                  type="text"
+                  class="input-archive"
+                  style="font-family: var(--font-sans); color: var(--text-main);"
+                  placeholder="Completa la frase en español..."
+                  value="${gameState.finalePart3}"
+                  oninput="gameState.finalePart3 = this.value"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 1.5rem;">
+            <div style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--gold-bright); margin-bottom: 0.5rem;">
+              2. DECISIÓN FINAL DEL EQUIPO ANTE ARCHIVO VIVO:
+            </div>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+              Debatid en grupo (2 a 5 alumnos): ¿Debe Archivo Vivo <strong>CONSERVAR</strong> o <strong>BORRAR</strong> el spanglish? Defended vuestro voto apoyándoos en las grabaciones estudiadas.
+            </p>
+
+            <div class="vote-grid">
+              <div class="vote-card ${gameState.finaleVote === "CONSERVAR" ? "selected-conservar" : ""}" onclick="selectFinalVote('CONSERVAR')">
+                <div style="font-family: var(--font-display); font-size: 1.25rem; color: #9ae6b4; font-weight: 700;">
+                  ✦ CONSERVAR
+                </div>
+                <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.3rem;">
+                  Preservar el spanglish como patrimonio vivo y mestizaje cultural
+                </div>
+              </div>
+
+              <div class="vote-card ${gameState.finaleVote === "BORRAR" ? "selected-borrar" : ""}" onclick="selectFinalVote('BORRAR')">
+                <div style="font-family: var(--font-display); font-size: 1.25rem; color: #ff9aa5; font-weight: 700;">
+                  ✕ BORRAR
+                </div>
+                <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.3rem;">
+                  Eliminar el spanglish para proteger una norma monolingüe única
+                </div>
+              </div>
+            </div>
+
+            <label for="finaleDefenseInput" style="display: block; font-family: var(--font-mono); font-size: 0.82rem; color: var(--gold-bright); margin: 0.85rem 0 0.45rem;">
+              ARGUMENTACIÓN DEL EQUIPO EN ESPAÑOL (apoyada en los documentos):
+            </label>
+            <textarea
+              id="finaleDefenseInput"
+              class="input-archive"
+              placeholder="Ej.: Votamos CONSERVAR porque según las grabaciones del archivo, el spanglish no destruye el español, sino que nace del contacto histórico y expresa la diversidad del mundo hispánico..."
+              oninput="gameState.finaleDefense = this.value"
+            >${gameState.finaleDefense}</textarea>
+          </div>
+
+          <div style="text-align: right; margin-top: 1.5rem;">
+            <button class="btn-gold" onclick="submitFinalVerdict()">
+              TRANSMITIR VEREDICTO A ARCHIVO VIVO ➔
+            </button>
+          </div>
+
+          ${
+            gameState.finaleTeacherCheckReady
+              ? `
+              <div class="animate-in" style="background: rgba(212, 175, 55, 0.18); border: 2px solid var(--gold-bright); border-radius: var(--radius-md); padding: 1.35rem; margin-top: 1.5rem; text-align: center; box-shadow: 0 0 28px rgba(212, 175, 55, 0.3);">
+                <div style="font-family: var(--font-display); font-size: 1.45rem; color: var(--gold-bright); font-weight: 700; margin-bottom: 0.5rem;">
+                  📢 ¡LLAMA A TU PROFE!
+                </div>
+                <p style="font-size: 0.96rem; color: #f6f1e3; margin-bottom: 1.1rem;">
+                  Mantened esta pantalla abierta con vuestras respuestas a la vista para que vuestro profesor(a) verifique la cápsula de 30 segundos y vuestra argumentación final.
+                </p>
+                <button class="btn-gold" onclick="proceedToSummary()">
+                  VERIFICADO POR EL PROFE — VER BALANCE FINAL ➔
+                </button>
+              </div>
+              `
+              : ""
+          }
+        </div>
+      `;
+    }
+
+    function submitFinalVerdict() {
+      const fullArchiveText = `${gameState.finalePart1} ${gameState.finalePart2} ${gameState.finalePart3}`.toLowerCase();
+      let matchedConcepts = 0;
+
+      GAME_DATA.finale.requiredConcepts.forEach((concept) => {
+        if (concept.keywords.some((kw) => fullArchiveText.includes(kw))) {
+          matchedConcepts++;
+        }
+      });
+
+      if (matchedConcepts < 2 || fullArchiveText.trim().length < 35) {
+        SoundFX.error();
+        showToast(
+          "⚠️ REGISTRO INCOMPLETO",
+          "Archivo Vivo exige al menos dos datos exactos de las grabaciones (origen, razones de uso, cultura/diversidad) en las tres frases.",
+          "error"
+        );
+        return;
+      }
+
+      if (!gameState.finaleVote) {
+        SoundFX.error();
+        showToast("⚠️ VOTO REQUERIDO", "Debéis elegir CONSERVAR o BORRAR antes de sellar el veredicto.", "error");
+        return;
+      }
+
+      if ((gameState.finaleDefense || "").trim().split(/\s+/).length < 8) {
+        SoundFX.error();
+        showToast(
+          "⚠️ ARGUMENTACIÓN BREVE",
+          "Desarrollad vuestra defensa en español (mínimo 8 palabras) apoyándoos en los documentos.",
+          "error"
+        );
+        return;
+      }
+
+      clearInterval(gameState.timerInterval);
+      clearInterval(gameState.recordInterval);
+      gameState.endTimeTimestamp = Date.now();
+      gameState.finaleTeacherCheckReady = true;
+      SoundFX.victory();
+      showToast(
+        "📢 ¡LLAMA A TU PROFE!",
+        "Vuestras respuestas quedan visibles en pantalla para la corrección del profesorado.",
+        "success"
+      );
+      renderCurrentScreen();
+    }
+
+    function proceedToSummary() {
+      SoundFX.unlock();
+      gameState.screen = "summary";
+      renderCurrentScreen(true);
+    }
+
+    function copyTraceEcrite() {
+      const box = document.getElementById("traceEcriteText");
+      if (!box) return;
+      const text = box.innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          SoundFX.unlock();
+          showToast("📋 APUNTES COPIADOS", "La síntesis generada con vuestras respuestas se ha copiado al portapapeles.", "success");
+        });
+      }
+    }
+
+    // =========================================================================
+    // ÉCRAN DE VICTOIRE & TRACE ÉCRITE GÉNÉRÉE À PARTIR DES RÉPONSES DES ÉLÈVES
+    // =========================================================================
+    function renderSummaryScreen() {
+      const elapsedSeconds = GAME_DATA.durationSeconds - gameState.secondsRemaining;
+      const mins = Math.floor(elapsedSeconds / 60);
+      const secs = elapsedSeconds % 60;
+      const formattedTime = `${String(mins).padStart(2, "0")} min ${String(secs).padStart(2, "0")} s`;
+
+      const totalHints = Object.values(gameState.hintsUsed).reduce(
+        (acc, arr) => acc + arr.length,
+        0
+      );
+      const totalTranscripts = Object.values(gameState.transcriptUnlocked).filter(Boolean).length;
+
+      const cleanSentence = (txt) => {
+        const t = (txt || "").trim();
+        if (!t) return "";
+        return /[.!?]$/.test(t) ? t : t + ".";
+      };
+
+      const mistakesHtml =
+        gameState.mistakesLog.length === 0
+          ? `<div style="color: #9ae6b4; font-size: 0.95rem;">¡Impecable! No habéis cometido ningún error ni necesitado pistas ni transcripciones.</div>`
+          : gameState.mistakesLog
+              .map(
+                (m) => `
+              <div style="display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.88rem;">
+                <span><strong>Expediente ${m.dossier}:</strong> ${m.reason}</span>
+                <span style="color: #ff9aa5; font-family: var(--font-mono);">-${m.penalty} pts</span>
+              </div>
+            `
+              )
+              .join("");
+
+      return `
+        <div class="animate-in">
+          <div class="card-archive">
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+              <span class="badge-terminal">✦ MISIÓN CUMPLIDA — ARCHIVO VIVO ESTABILIZADO</span>
+              <h1 class="font-display gold-text" style="font-size: clamp(1.75rem, 3.8vw, 2.5rem); margin-top: 0.85rem; line-height: 1.2;">
+                ¡Felicidades, habéis resuelto la investigación sobre el spanglish!
+              </h1>
+              <p style="font-family: var(--font-mono); font-size: 0.9rem; color: var(--gold-bright); margin-top: 0.45rem;">
+                EQUIPO: ${gameState.teamName}
+              </p>
+              <p class="font-literary" style="font-size: 1.3rem; color: #f2ede2; margin-top: 0.4rem;">
+                «Gracias a vuestra escucha y análisis, Archivo Vivo ha comprendido que la riqueza del mundo hispánico reside en su pluralidad.»
+              </p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 1.5rem 0;">
+              <div class="summary-item" style="text-align: center;">
+                <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">PUNTUACIÓN FINAL</div>
+                <div class="font-display gold-text" style="font-size: 1.85rem; font-weight: 700;">${gameState.score} / 1000</div>
+              </div>
+              <div class="summary-item" style="text-align: center;">
+                <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">TIEMPO EMPLEADO</div>
+                <div class="font-display" style="font-size: 1.65rem; color: #f2efe9; font-weight: 700;">${formattedTime}</div>
+              </div>
+              <div class="summary-item" style="text-align: center;">
+                <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">VEREDICTO DEL EQUIPO</div>
+                <div class="font-display" style="font-size: 1.65rem; color: ${gameState.finaleVote === "CONSERVAR" ? "#9ae6b4" : "#ff9aa5"}; font-weight: 700;">
+                  ${gameState.finaleVote}
+                </div>
+              </div>
+            </div>
+
+            <!-- TRACE ÉCRITE GÉNÉRÉE À PARTIR DES RÉPONSES DU GROUPE -->
+            <div style="background: linear-gradient(160deg, rgba(212, 175, 55, 0.14) 0%, rgba(12, 12, 18, 0.95) 100%); border: 2px solid var(--gold-bright); border-radius: var(--radius-md); padding: 1.4rem; margin: 1.5rem 0; box-shadow: 0 0 28px rgba(212, 175, 55, 0.18);">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.85rem; padding-bottom: 0.65rem; border-bottom: 1px solid rgba(212, 175, 55, 0.35);">
+                <div style="font-family: var(--font-display); font-size: 1.15rem; color: var(--gold-bright); font-weight: 700;">
+                  ✍️ VUESTRA SÍNTESIS ESCRITA (PARA COPIAR EN EL CUADERNO)
+                </div>
+                <button class="btn-outline" onclick="copyTraceEcrite()">
+                  📋 Copiar síntesis
+                </button>
+              </div>
+
+              <div id="traceEcriteText" style="font-family: var(--font-literary); font-size: 1.24rem; line-height: 1.75; color: #f8f4ea;">
+                <p style="margin-bottom: 0.75rem;">
+                  <strong>El spanglish: mestizaje y diversidad en el mundo hispánico</strong><br/>
+                  El spanglish no es una forma única. Nace del contacto entre <span style="color: var(--gold-bright);">${cleanSentence(gameState.finalePart1)}</span>
+                  Se utiliza porque <span style="color: var(--gold-bright);">${cleanSentence(gameState.finalePart2)}</span>
+                  Además, también forma parte de <span style="color: var(--gold-bright);">${cleanSentence(gameState.finalePart3)}</span>
+                </p>
+                <p style="margin-bottom: 0.75rem;">
+                  En definitiva, <span style="color: var(--gold-bright);">${cleanSentence(gameState.d4JustificationInput)}</span>
+                </p>
+                <p>
+                  Por eso, nuestra conclusión ante la pregunta <em>«¿Es el spanglish una amenaza para la lengua española?»</em> es <strong>${gameState.finaleVote}</strong> esta práctica lingüística: <span style="color: var(--gold-bright);">${cleanSentence(gameState.finaleDefense)}</span>
+                </p>
+              </div>
+            </div>
+
+            <h3 class="font-display gold-text" style="font-size: 1.25rem; margin: 1.75rem 0 0.85rem;">
+              📚 Claves y puntos esenciales de los cuatro archivos sonoros
+            </h3>
+
+            <div class="summary-item">
+              <strong style="color: var(--gold-bright);">1. Orígenes históricos (Grabación 01 — 1848-CHICANO):</strong>
+              <p style="font-size: 0.92rem; color: #e2ddd2; margin-top: 0.25rem;">${GAME_DATA.dossier1.pedagogicalSummary}</p>
+            </div>
+
+            <div class="summary-item">
+              <strong style="color: var(--gold-bright);">2. Funcionamiento lingüístico (Grabación 02 — MESTIZAJE):</strong>
+              <p style="font-size: 0.92rem; color: #e2ddd2; margin-top: 0.25rem;">${GAME_DATA.dossier2.pedagogicalSummary}</p>
+            </div>
+
+            <div class="summary-item">
+              <strong style="color: var(--gold-bright);">3. Motivaciones e identidad (Grabación 03 — DOSMUNDOS):</strong>
+              <p style="font-size: 0.92rem; color: #e2ddd2; margin-top: 0.25rem;">${GAME_DATA.dossier3.pedagogicalSummary}</p>
+            </div>
+
+            <div class="summary-item">
+              <strong style="color: var(--gold-bright);">4. Cultura y diversidad (Grabación 04 — DIVERSIDAD):</strong>
+              <p style="font-size: 0.92rem; color: #e2ddd2; margin-top: 0.25rem;">${GAME_DATA.dossier4.pedagogicalSummary}</p>
+            </div>
+
+            <div class="summary-item" style="margin-top: 1.25rem;">
+              <div style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--gold-bright); margin-bottom: 0.5rem;">
+                HISTORIAL DE PENALIZACIONES, PISTAS Y TRANSCRIPCIONES (PISTAS: ${totalHints} | TRANSCRIPCIONES: ${totalTranscripts}):
+              </div>
+              ${mistakesHtml}
+            </div>
+
+            <div style="text-align: center; margin-top: 1.75rem;">
+              <button class="btn-outline" onclick="location.reload()">
+                ↻ REINICIAR MISIÓN PARA OTRO EQUIPO
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Initialisation immédiate et sécurisée
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", renderCurrentScreen);
+    } else {
+      renderCurrentScreen();
+    }
+  </script>
+</body>
+</html>
